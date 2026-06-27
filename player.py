@@ -1,11 +1,12 @@
 from circleshape import *
 from shot import Shot
-from constants import LINE_WIDTH, PLAYER_RADIUS, PLAYER_SPEED, PLAYER_TURN_SPEED, PLAYER_SHOOT_SPEED
+from constants import LINE_WIDTH, PLAYER_RADIUS, PLAYER_SPEED, PLAYER_TURN_SPEED, PLAYER_SHOOT_SPEED, PLAYER_SHOOT_COOLDOWN_SECONDS
 
 class Player(CircleShape):
     def __init__(self,x,y):
         super().__init__(x,y,PLAYER_RADIUS)
         self.rotation = 0
+        self.cool_down = 0
 
     # in the Player class
     def triangle(self) -> list[pygame.Vector2]:
@@ -29,6 +30,9 @@ class Player(CircleShape):
         self.position += rotated_with_speed_vector
 
     def shoot(self):
+        if self.cool_down > 0:
+            return
+        self.cool_down = PLAYER_SHOOT_COOLDOWN_SECONDS
         pew = Shot(self.position.x,self.position.y)
         pew.velocity = pygame.Vector2(0, 1).rotate(self.rotation) * PLAYER_SHOOT_SPEED
 
@@ -45,4 +49,6 @@ class Player(CircleShape):
             self.rotate(dt)
         if keys[pygame.K_SPACE]:
             self.shoot()
+        if self.cool_down > 0:
+            self.cool_down -= dt
     
